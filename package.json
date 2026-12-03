@@ -1,10 +1,14 @@
 {
-  "name": "job-tracker-merged",
-  "version": "1.0.0",
+  "name": "job-tracker-application",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "cd frontend && npm install && npm run build"
+    "build": "cd frontend && npm install && npm run build",
+    "test": "node --test api/*.test.js"
+  },
+  "dependencies": {
+    "mongoose": "^8.0.0"
   },
   "engines": {
     "node": ">=18"

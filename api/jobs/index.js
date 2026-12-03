@@ -1,32 +1,74 @@
-
 import { connectDB } from "../_db.js";
+import { verifyToken } from "../_auth.js";
+import { applySecurityHeaders, safeServerError } from "../_security.js";
+import { escapeRegex, VALID_STATUSES, validateJobPayload } from "../_validate.js";
 import Job from "../models/Job.js";
 
 export default async function handler(req, res) {
-  await connectDB();
+  if (applySecurityHeaders(req, res)) return;
 
-  if (req.method === "GET") {
-    try {
-      const jobs = await Job.find();
+  const auth = verifyToken(req);
+  if (!auth) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  try {
+    await connectDB();
+
+    if (req.method === "GET") {
+      const { status, search, page, limit } = req.query || {};
+      const filter = { userId: auth.userId };
+
+      if (typeof status === "string" && status !== "All") {
+        if (!VALID_STATUSES.has(status)) {
+          return res.status(400).json({ message: "Invalid status filter" });
+        }
+        filter.status = status;
+      }
+      if (typeof search === "string" && search.trim()) {
+        const regex = new RegExp(escapeRegex(search.trim()), "i");
+        filter.$or = [{ company: regex }, { position: regex }, { notes: regex }, { location: regex }];
+      }
+
+      if (page !== undefined || limit !== undefined) {
+        const pageNum = Math.max(1, Number.parseInt(page, 10) || 1);
+        const limitNum = Math.min(100, Math.max(1, Number.parseInt(limit, 10) || 20));
+        const [items, total] = await Promise.all([
+          Job.find(filter)
+            .sort({ appliedDate: -1, createdAt: -1 })
+            .skip((pageNum - 1) * limitNum)
+            .limit(limitNum),
+          Job.countDocuments(filter),
+        ]);
+        return res.status(200).json({
+          items,
+          total,
+          page: pageNum,
+          limit: limitNum,
+          totalPages: Math.ceil(total / limitNum),
+        });
+      }
+
+      const jobs = await Job.find(filter).sort({ appliedDate: -1, createdAt: -1 });
       return res.status(200).json(jobs);
-    } catch (err) {
-      return res.status(500).json({ message: err.message });
     }
-  }
 
-  if (req.method === "POST") {
-    const { company, position, status, notes } = req.body || {};
-    if (!company || !position) {
-      return res.status(400).json({ message: "company and position are required" });
-    }
-    try {
-      const job = await Job.create({ company, position, status, notes });
+    if (req.method === "POST") {
+      const validation = validateJobPayload(req.body || {}, { partial: false });
+      if (!validation.valid) {
+        return res.status(400).json({ message: validation.errors.join("; ") });
+      }
+      const job = await Job.create({
+        userId: auth.userId,
+        ...validation.data,
+        appliedDate: validation.data.appliedDate || Date.now(),
+      });
       return res.status(201).json(job);
-    } catch (err) {
-      return res.status(400).json({ message: err.message });
     }
-  }
 
-  res.setHeader("Allow", ["GET", "POST"]);
-  return res.status(405).json({ message: "Method Not Allowed" });
+    res.setHeader("Allow", ["GET", "POST"]);
+    return res.status(405).json({ message: "Method Not Allowed" });
+  } catch (err) {
+    return safeServerError(res, err);
+  }
 }
