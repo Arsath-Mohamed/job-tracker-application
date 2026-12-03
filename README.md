@@ -1,6 +1,6 @@
 # JobTracker — Career Pipeline
 
-**Live App:** https://job-sample-bbx4.vercel.app
+**Live App:** https://job-sample.vercel.app
 
 A full-stack, SaaS-style web application for tracking job applications across every stage of the hiring pipeline. Built with React, Node.js serverless functions, MongoDB, JWT authentication, and automated GitHub Actions CI.
 
