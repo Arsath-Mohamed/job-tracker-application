@@ -107,6 +107,7 @@ function AuthForm({ onAuthSuccess }) {
                   placeholder="Alex Rivera"
                   value={form.name}
                   onChange={handleChange}
+                  maxLength={100}
                   required
                 />
               </div>
@@ -129,10 +130,11 @@ function AuthForm({ onAuthSuccess }) {
                 id="auth-password"
                 name="password"
                 type="password"
-                placeholder="Minimum 6 characters"
+                placeholder={isRegister ? "8–128 characters" : "Enter your password"}
                 value={form.password}
                 onChange={handleChange}
-                minLength={6}
+                minLength={8}
+                maxLength={128}
                 required
               />
             </div>

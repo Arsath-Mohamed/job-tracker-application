@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for contributing to **Job Application Tracker**!
+Thank you for contributing to **JobTracker**!
 
 ## Development Workflow
 

@@ -2,7 +2,7 @@ import { connectDB } from "../_db.js";
 import { verifyToken } from "../_auth.js";
 import { applySecurityHeaders, safeServerError } from "../_security.js";
 import { escapeRegex, VALID_STATUSES, validateJobPayload } from "../_validate.js";
-import Job from "../models/Job.js";
+import Job from "../../lib/models/Job.js";
 
 export default async function handler(req, res) {
   if (applySecurityHeaders(req, res)) return;

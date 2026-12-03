@@ -2,7 +2,9 @@ import { connectDB } from "../_db.js";
 import { hashPassword, signToken } from "../_auth.js";
 import { checkRateLimit, getClientIp } from "../_rateLimit.js";
 import { applySecurityHeaders, safeServerError } from "../_security.js";
-import User from "../models/User.js";
+import User from "../../lib/models/User.js";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default async function handler(req, res) {
   if (applySecurityHeaders(req, res)) return;
@@ -30,20 +32,29 @@ export default async function handler(req, res) {
   ) {
     return res.status(400).json({ message: "name, email, and password are required" });
   }
-  if (password.length < 6) {
-    return res.status(400).json({ message: "Password must be at least 6 characters" });
+
+  const trimmedName = name.trim();
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (trimmedName.length > 100) {
+    return res.status(400).json({ message: "Name must be 100 characters or fewer" });
+  }
+  if (!EMAIL_REGEX.test(normalizedEmail)) {
+    return res.status(400).json({ message: "Please provide a valid email address" });
+  }
+  if (password.length < 8 || password.length > 128) {
+    return res.status(400).json({ message: "Password must be between 8 and 128 characters" });
   }
 
   try {
     await connectDB();
-    const normalizedEmail = email.trim().toLowerCase();
     const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(409).json({ message: "An account with this email already exists" });
     }
 
     const user = await User.create({
-      name: name.trim(),
+      name: trimmedName,
       email: normalizedEmail,
       passwordHash: hashPassword(password),
     });

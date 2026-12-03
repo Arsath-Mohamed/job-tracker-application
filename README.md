@@ -1,5 +1,7 @@
 # JobTracker — Career Pipeline
 
+**Live App:** https://job-sample-bbx4.vercel.app
+
 A full-stack, SaaS-style web application for tracking job applications across every stage of the hiring pipeline. Built with React, Node.js serverless functions, MongoDB, JWT authentication, and automated GitHub Actions CI.
 
 ---
@@ -70,16 +72,22 @@ job-tracker-application/
 │       └── ci.yml            # GitHub Actions CI (backend & frontend checks)
 ├── api/
 │   ├── _auth.js              # Password hashing (scrypt) & JWT sign/verify helpers
-│   ├── _auth.test.js         # Backend unit tests (node --test)
+│   ├── _auth.test.js         # Auth unit tests (node --test)
 │   ├── _db.js                # Cached Mongoose MongoDB connection
+│   ├── _isolation.test.js    # Per-user data isolation tests
+│   ├── _rateLimit.js         # Sliding-window rate limiter
+│   ├── _security.js          # Security headers, CORS & safe error responses
+│   ├── _validate.js          # Input sanitization & payload validation
+│   ├── _validate.test.js     # Validation unit tests
 │   ├── health.js             # GET /api/health
 │   ├── auth/
 │   │   ├── login.js          # POST /api/auth/login
 │   │   ├── me.js             # GET /api/auth/me
 │   │   └── register.js       # POST /api/auth/register
-│   ├── jobs/
-│   │   ├── index.js          # GET & POST /api/jobs
-│   │   └── [id].js           # GET, PUT, PATCH & DELETE /api/jobs/:id
+│   └── jobs/
+│       ├── index.js          # GET & POST /api/jobs
+│       └── [id].js           # GET, PUT, PATCH & DELETE /api/jobs/:id
+├── lib/
 │   └── models/
 │       ├── Job.js            # Job Mongoose schema
 │       └── User.js           # User Mongoose schema
