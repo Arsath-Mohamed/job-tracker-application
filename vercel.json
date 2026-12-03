@@ -1,7 +1,7 @@
 {
   "version": 2,
   "installCommand": "npm install && npm --prefix frontend install",
-  "buildCommand": "npm --prefix frontend run build",
+  "buildCommand": "INLINE_RUNTIME_CHUNK=false npm --prefix frontend run build",
   "outputDirectory": "frontend/build",
   "headers": [
     {
@@ -18,9 +18,5 @@
         }
       ]
     }
-  ],
-  "routes": [
-    { "src": "/api/(.*)", "dest": "/api/$1" },
-    { "src": "/(.*)", "dest": "/frontend/build/$1" }
   ]
 }
